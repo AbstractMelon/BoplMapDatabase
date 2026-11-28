@@ -9,7 +9,7 @@ These are the properties and functions of the `Platform` type.
 ### Home - <span style="color: red;">Doesn't Work For Boulder!</span>
 The position the platform wants to be in
 ```lua
-x, y = Platform.GetHome() -- reutrns a Vec2
+x, y = Platform.GetHome() -- returns a Vec2
 ```
 
 ```lua

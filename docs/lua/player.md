@@ -7,7 +7,7 @@ These are the properties and functions of the `Player` type
 ### Position
 The current position of the player
 ```lua
-x, y = Player.GetPosition() -- reutrns a Vec2
+x, y = Player.GetPosition() -- returns a Vec2
 ```
 
 ```lua
@@ -262,3 +262,7 @@ Example:
 ```lua
 maxCool = player1.GetAbilityMaxCooldown(2)
 ```
+
+
+## See also
+Also see the GetClosestPlayer() and GetAllPlayers() functions in [Raycast/Getter Functions](./raycast-functions.md).

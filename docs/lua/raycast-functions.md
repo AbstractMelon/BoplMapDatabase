@@ -32,6 +32,20 @@ _, plat = RaycastRoundedRect(0, 0, 90, 1)
 plat.GetBoplBody().Destroy()
 ```
 
+### Get All Platforms Collisions That Touched
+Gets the amount of and all of the collision info for every collision that involed the given platform, on the previous tick.
+```lua
+number, PlatformCollisionInfo[] = GetAllPlatformsCollisionsThatTouched(Platform)
+```
+
+### Get All Platform Collisions That Happened
+Gets the amount of and every collision that happened on the previous tick.
+```lua
+number, PlatformCollisionInfo[] GetAllPlatformCollisionsThatHappened()
+```
+
+### Get All Platform Collisions ThatHappened
+
 ## General Sequence Functions
 
 ### Get All Players
@@ -64,6 +78,7 @@ _, platforms = GetAllPlatforms()
 s1, s2 = platforms[1], platforms[2]
 ```
 
+
 ### Get All Bopl Bodys
 Returns count and an array of bopl bodies. (most objects on the scene)
 
@@ -94,6 +109,12 @@ Example:
 ```lua
 _, holes = GetAllBlackHoles()
 holes[1].Grow(10)
+```
+
+### Get All Sprites
+Returns the amount of sprites on the map, and a list of all of the sprites on the map.
+```lua
+number, Sprite[] GetAllSprites()
 ```
 
 ## Shooting Functions
