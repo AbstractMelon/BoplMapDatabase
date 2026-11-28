@@ -18,7 +18,7 @@ Check out the sections below to dive into what you can do:
 - [Spawn Functions](./spawn-functions.md)  
   A list of functions related to spawning objects.
 
-- [Raycast Functions](./raycast-functions.md)  
+- [Raycast/Getter Functions](./raycast-functions.md)  
   Functions the get/shoot an object/ray from the scene based on a point, angle, or index.
 
 - [Miscellaneous Functions](./misc-functions.md)  
@@ -35,6 +35,12 @@ Check out the sections below to dive into what you can do:
 
 - [BlackHole](./black-hole.md)  
   Everything about the `BlackHole` class: properties, methods, and functions.
+
+- [Sprite](./sprite.md)  
+  Everything about the `Sprite` class: properties, methods, and functions.
+
+  - [PlatformCollisionInfo](./platform-collision-info.md)  
+  Everything about the `PlatformCollisionInfo` class.
 
 - [Errors](./errors.md)  
   Understanding error handling in Lua.

@@ -141,3 +141,9 @@ Example:
 ```lua
 hole = SpawnBlackHole(0, 10, -5) -- Spawns a white hole at (0, 10)
 ```
+
+### Spawn Sprite
+Spawns a sprite at the given position.
+```lua
+SpawnSprite(number posX, number posY, number zDepth, number width, number height, number rotation, string imagePath, bool pixelPerfect)
+```

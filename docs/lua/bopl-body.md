@@ -7,7 +7,7 @@ Arrow, RocketEngine, Mine, Tesla, AbilityPickup, Missile, MachoBoulder, Spike, R
 
 ### Position
 ```lua
-x, y = BoplBody.GetPos() -- reutrns a Vec2
+x, y = BoplBody.GetPos() -- returns a Vec2
 ```
 
 ```lua
