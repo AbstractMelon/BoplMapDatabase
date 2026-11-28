@@ -39,7 +39,7 @@ Check out the sections below to dive into what you can do:
 - [Sprite](./sprite.md)  
   Everything about the `Sprite` class: properties, methods, and functions.
 
-  - [PlatformCollisionInfo](./platform-collision-info.md)  
+- [PlatformCollisionInfo](./platform-collision-info.md)  
   Everything about the `PlatformCollisionInfo` class.
 
 - [Errors](./errors.md)  
