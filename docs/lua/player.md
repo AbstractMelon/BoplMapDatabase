@@ -265,4 +265,4 @@ maxCool = player1.GetAbilityMaxCooldown(2)
 
 
 ## See also
-Also see the GetClosestPlayer() and GetAllPlayers() functions in [Raycast/Getter Functions](./raycast-functions.md).
+Also see the `GetClosestPlayer()` and `GetAllPlayers()` functions in [Raycast/Getter Functions](./raycast-functions.md).

@@ -71,6 +71,7 @@ The path to the sprite's image in the map zip
 ```lua
 string mySprite.GetImagePath()
 ```
+
 ### Get Pixel Perfect
 `true` if the sprite was set to be pixel perfect when it was created, and `false` otherwise
 ```lua

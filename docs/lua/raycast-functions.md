@@ -44,8 +44,6 @@ Gets the amount of and every collision that happened on the previous tick.
 number, PlatformCollisionInfo[] GetAllPlatformCollisionsThatHappened()
 ```
 
-### Get All Platform Collisions ThatHappened
-
 ## General Sequence Functions
 
 ### Get All Players
