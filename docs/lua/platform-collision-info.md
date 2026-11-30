@@ -52,5 +52,5 @@ number platformCollision.GetLayerNumber()
 ### Get Class Type
 returns "PlatformCollisionInfo"
 ```lua
-string platformCollision.PlatformCollisionInfo()
+string platformCollision.GetClassType()
 ```
