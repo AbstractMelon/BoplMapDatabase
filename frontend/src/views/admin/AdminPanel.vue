@@ -163,6 +163,7 @@ export default {
         },
         async updateUserFromJson() {
             try {
+                console.log("updateUserFromJson");
                 const updatedUser = JSON.parse(this.rawUserJson);
                 await fetch(`/api/admin/users/${updatedUser.username}`, {
                     method: 'PUT',

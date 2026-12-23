@@ -3,7 +3,7 @@
 -   **Map Loader:** developed by **DavidLovesJellycarWorlds**.
 -   **Map Maker:** developed by mostly **ThEpRo** with help from **Abstractmelon**.
 -   **Map Maker Site:** developed by **Abstractmelon** with help from **ThEpRo**.
--   **Long Term Support:** long after the Map Maker project as a whole has lost most of its active users and after almost all of its maintainers have moved on to other things, **kijetesantakalu**, aka **kijetesantakalu912345**, has continued to maintain the project long term, keeping it functional and pushing occasional new updates.
+-   **Long Term Support:** long after the Map Maker project as a whole has lost most of its active users and after almost all of its maintainers have moved on to other things, **kijetesantakalu**, aka **kijetesantakalu912345** or **jo912345**, has continued to maintain the project long term, keeping it functional and pushing occasional new updates.
 -   **Other Notable Contributors:** **pizzaman730**, **squigglesdev**, and **Omega**.
 -   Also see the credits/contributor lists on Map Maker's github repos.
 

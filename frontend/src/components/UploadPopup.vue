@@ -43,12 +43,12 @@
                 </label>
 
                 <div class="preview-card" v-if="filePreview || selectedFileName">
-                    <MapCard :item="previewCardItem" previewMode />
+                    <MapCard :item="previewCardItem" :key="forceRerenderKey" isBundle />
                 </div>
 
                 <div class="form-actions">
                     <button type="submit" class="primary-action">Upload Map</button>
-                    <button type="button" class="secondary-action" @click="close">
+                    <button type="button" class="secondary-action" @click="resetForm">
                         Close
                     </button>
                 </div>
@@ -110,7 +110,7 @@
                 </div>
                 <div class="form-actions">
                     <button type="submit" class="primary-action">Create Bundle</button>
-                    <button type="button" class="secondary-action" @click="close">
+                    <button type="button" class="secondary-action" @click="resetForm">
                         Close
                     </button>
                 </div>
@@ -143,8 +143,9 @@ export default {
             selectedFileName: '',
             selectedFileSize: '',
             filePreview: '',
-            previewStatus: 'Select a zip file to preview its image.',
+            loadedMapDescription: '',
             previewObjectUrl: '',
+            forceRerenderKey: 0
         };
     },
     computed: {
@@ -160,12 +161,15 @@ export default {
             return {
                 MapUUID: 'upload-preview',
                 MapName: this.selectedFileName || 'Selected file',
-                MapDeveloper: 'Upload Preview',
-                MapType: 'Archive',
-                MapDescription: this.previewStatus,
+                MapDeveloper: '',
+                MapType: '',
+                MapDescription: this.loadedMapDescription,
                 downloadCount: 0,
+                // this should probably depend on if the map actually is or isn't lua but it's also a very small detail so I won't necessarily bother.
+                // I didn't even notice that on the upload page the map card highlights lua maps with the normal blue outline instead of the normal lua yellow outline.
                 LuaMap: false,
                 Icon: this.filePreview || '/api/maps/assets/mods/placeholder',
+                hideDeveloperAndDownloads: true
             };
         },
     },
@@ -176,6 +180,10 @@ export default {
         this.revokePreviewUrl();
     },
     methods: {
+        forceRerender()
+        {
+            this.forceRerenderKey += 1;
+        },
         revokePreviewUrl() {
             if (this.previewObjectUrl) {
                 URL.revokeObjectURL(this.previewObjectUrl);
@@ -200,7 +208,6 @@ export default {
 
             this.revokePreviewUrl();
             this.filePreview = '';
-            this.previewStatus = 'Select a zip file to preview its image.';
 
             if (!file) {
                 this.selectedFileName = '';
@@ -213,36 +220,61 @@ export default {
 
             const fileName = file.name.toLowerCase();
             if (!fileName.endsWith('.zip')) {
-                this.previewStatus = 'Preview is available for zip uploads.';
                 return;
             }
 
             try {
                 const zip = await JSZip.loadAsync(file);
-                const imageEntry = Object.values(zip.files).find(zipFile => {
-                    const lowerName = zipFile.name.toLowerCase();
-                    return (
-                        !zipFile.dir &&
-                        (lowerName.endsWith('.png') ||
-                            lowerName.endsWith('.jpg') ||
-                            lowerName.endsWith('.jpeg') ||
-                            lowerName.endsWith('.webp'))
-                    );
-                });
 
-                if (!imageEntry) {
-                    this.previewStatus = 'No preview image found in this archive.';
-                    return;
+                // we'll either use MapIcon.png if it exists, or the first image file in the zip otherwise.
+                // (we just use the placeholder image if there aren't any images in the zip).
+                let imageEntry = zip.file("MapIcon.png");
+                if (imageEntry == null)
+                {
+                    imageEntry = Object.values(zip.files).find(zippedFile => {
+                        const lowerName = zippedFile.name.toLowerCase();
+                        return (
+                            !zippedFile.dir &&
+                            (lowerName.endsWith('.png') ||
+                                lowerName.endsWith('.jpg') ||
+                                lowerName.endsWith('.jpeg') ||
+                                lowerName.endsWith('.webp'))
+                        );
+                    });
+                }
+                if (imageEntry != null) {
+                    const blob = await imageEntry.async('blob');
+                    this.previewObjectUrl = URL.createObjectURL(blob);
+                    this.filePreview = this.previewObjectUrl;
                 }
 
-                const blob = await imageEntry.async('blob');
-                this.previewObjectUrl = URL.createObjectURL(blob);
-                this.filePreview = this.previewObjectUrl;
-                this.previewStatus = `Previewing ${imageEntry.name.split('/').pop()}`;
+                this.loadedMapDescription = '(failed to load description from map)';
+                let metadataJson = zip.file("MetaData.json");
+                if (metadataJson != null)
+                {
+                    let jsonText = await metadataJson.async('text');
+                    try
+                    {
+                        let parsedJson = JSON.parse(jsonText);
+                        if (parsedJson.MapDescription)
+                        {
+                            this.loadedMapDescription = parsedJson.MapDescription;
+                        }
+                        else
+                        {
+                            console.log("no map description.");
+                        }
+                    }
+                    catch (e)
+                    {
+                        console.log("MetaData.json from the specified map file isn't valid json. error: " + e);
+                        this.loadedMapDescription = '(failed to load description from map)';
+                    }
+                }
             } catch (error) {
                 console.error('Error creating upload preview:', error);
-                this.previewStatus = 'Could not generate a preview for this file.';
             }
+            this.forceRerender()
         },
         async fetchMaps() {
             try {
@@ -336,7 +368,7 @@ export default {
             this.selectedFileName = '';
             this.selectedFileSize = '';
             this.filePreview = '';
-            this.previewStatus = 'Select a zip file to preview its image.';
+            this.loadedMapDescription = '';
             this.revokePreviewUrl();
             this.close();
         },

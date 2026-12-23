@@ -11,11 +11,9 @@
             @error="setFallbackImage"
         />
         <h2>{{ truncatedTitle }}</h2>
-        <p v-if="getDeveloper">
+        <p v-if="!shouldHideDeveloperAndDownloads">
             <strong>Developer: </strong>
-            <a :href="`/profile/${getDeveloper}`" class="developer-link">{{
-                getDeveloper
-            }}</a>
+            <a :href="`/profile/${getDeveloper}`" class="developer-link">{{getDeveloper}}</a>
         </p>
         <p v-if="item.Type || item.MapType">
             <strong>Type:</strong> {{ item.Type || item.MapType }}
@@ -23,8 +21,12 @@
         <p v-if="truncatedDescription">
             <strong>Description:</strong> {{ truncatedDescription }}
         </p>
-        <p><strong>Downloads:</strong> {{ getDownloadCount }}</p>
-        <button v-if="!previewMode" @click.stop="downloadItem">
+
+        <p v-if="!shouldHideDeveloperAndDownloads">
+            <strong>Downloads:</strong> {{ getDownloadCount }}
+        </p>
+
+        <button v-if="!isBundle" @click.stop="downloadItem">
             {{
                 getItemType() === 'Bundle' ? 'Download Bundle' : 'Download Map'
             }}
@@ -66,7 +68,7 @@
 export default {
     props: {
         item: Object,
-        previewMode: {
+        isBundle: {
             type: Boolean,
             default: false,
         },
@@ -108,6 +110,10 @@ export default {
                 this.item.MapDeveloper ||
                 'Unknown Developer'
             );
+        },
+        shouldHideDeveloperAndDownloads()
+        {
+            return this.item.hideDeveloperAndDownloads;
         },
         getDownloadCount() {
             return this.item.downloadCount || this.item.DownloadCount || 0;

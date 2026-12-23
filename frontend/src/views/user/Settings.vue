@@ -41,7 +41,8 @@
 </template>
 
 <script>
-//import authUtils from "../utils/auth";
+import authUtils from "../../utils/auth";
+import userUtils from "../../utils/user";
 
 export default {
     data() {
@@ -50,6 +51,7 @@ export default {
             themes: ['Dark', 'Light'],
             newUsername: '',
             newPassword: '',
+            currentUsername: ''
         };
     },
     methods: {
@@ -62,12 +64,14 @@ export default {
         },
         async updateUsername() {
             try {
-                await this.$http.put(
-                    `/api/admin/users/${this.$store.state.username}`,
+                await fetch(
+                    `/api/admin/users/${this.currentUsername}`,
                     {
+                        method: "PUT",
                         username: this.newUsername,
                     },
                 );
+                this.currentUsername = this.newUsername;
                 alert('Username updated successfully!');
             } catch (error) {
                 console.error(error);
@@ -100,6 +104,18 @@ export default {
     mounted() {
         this.changeTheme();
     },
+    async created() 
+    {
+        let isSignedIn = await authUtils.isLoggedIn();
+        if (isSignedIn) {
+            this.currentUsername = userUtils.getUsername(await userUtils.fetchUserData());
+            console.log(this.currentUsername);
+        }
+        else
+        {
+            alert("uhhh... how have you managed to access this page while not being logged in???? what????");
+        }
+    }
 };
 </script>
 

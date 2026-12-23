@@ -17,14 +17,7 @@
                 Joined on: {{ formattedJoinDate }}
             </p>
         </header>
-
-        <section class="user-info">
-            <h2>User Info</h2>
-            <div class="bio">
-                <p>This section is coming soon</p>
-            </div>
-        </section>
-
+        
         <br />
 
         <section class="uploads-section">
