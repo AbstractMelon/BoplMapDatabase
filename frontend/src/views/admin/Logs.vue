@@ -1,6 +1,13 @@
 <template>
     <section class="section">
         <h2>Logs</h2>
+        <p>
+            (Note that log entries that would expose a password hash are censored before being sent when viewed via this UI.
+            If you need to access the password hash from a log entry where a user was updated for some reason, you'll need to
+            ask the server operator to give you the server's raw `Logs.json` file. If you try to do that, also double check
+            that trying to access the password hash wouldn't violate any local laws about the unauthorized use of a computer
+            before doing it.)
+        </p>
         <div class="log-viewer">
             <div v-if="!logs.length" class="empty-message">
                 No logs available.

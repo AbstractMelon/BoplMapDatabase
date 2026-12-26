@@ -2,7 +2,6 @@
     <footer class="footer">
         <div class="footer-content">
             <div class="footer-links">
-                <a href="/feedback" class="footer-link">Feedback</a>
                 <a href="https://discord.gg/Fpbg8MpKnm" class="footer-link"
                     >Discord</a
                 >
@@ -10,9 +9,6 @@
                 <a href="https://thunderstore.io/c/bopl-battle/p/MapMakerTeam/Map_Loader/" class="footer-link">Map Loader</a>
                 <a href="/docs/" class="footer-link">Wiki</a>
                 <a href="/docs/credits/" class="footer-link">Credits</a>
-            </div>
-            <div class="footer-credit">
-                <span>&copy; 2024 Bopl Map Database. All rights reserved.</span>
             </div>
         </div>
     </footer>
@@ -60,12 +56,6 @@ export default {
 
 .footer-link:hover {
     color: var(--accent);
-}
-
-.footer-credit {
-    color: var(--textcol);
-    font-size: 14px;
-    margin-top: 10px;
 }
 
 @media (max-width: 768px) {

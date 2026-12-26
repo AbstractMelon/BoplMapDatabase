@@ -36,15 +36,6 @@
         </div>
 
         <div class="extra-content">
-            <section class="download-section">
-                <h2 class="section-title">Download</h2>
-                <p class="section-content">
-                    Ready to get started? Download the latest version of Bopl
-                    Battle Map Creator and jump into building your battle maps.
-                </p>
-                <a class="section-button" href="/download">Download Now</a>
-            </section>
-
             <section class="wiki-section">
                 <h2 class="section-title">Wiki</h2>
                 <p class="section-content">
@@ -53,28 +44,6 @@
                     Creator.
                 </p>
                 <a class="section-button" href="/docs/">Visit Wiki</a>
-            </section>
-
-            <section class="devlog-section">
-                <h2 class="section-title">Devlog</h2>
-                <p class="section-content">
-                    Follow the development of Bopl Battle Map Creator through
-                    our devlog. Stay up-to-date on the latest features, fixes,
-                    and improvements.
-                </p>
-                <a class="section-button" href="/devlog">View Devlog</a>
-            </section>
-
-            <section class="map-loader-info-section">
-                <h2 class="section-title">Map Loader</h2>
-                <p class="section-content">
-                    Learn how to load, manage, and customize maps using our
-                    powerful map loader. Discover advanced tips for handling
-                    your maps.
-                </p>
-                <a class="section-button" href="/docs/map-loader/"
-                    >Learn More</a
-                >
             </section>
 
             <section class="thunderstore-section">

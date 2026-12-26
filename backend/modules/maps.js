@@ -148,7 +148,7 @@ router.get('/', (req, res) => {
     res.json(filteredMaps);
 });
 
-router.get('/download/:mapid', (req, res) => {
+function downloadMap(req, res) {
     const { mapid } = req.params;
     const mapFilePath = path.join(mapsDir, `${mapid}.zip`);
 
@@ -167,13 +167,15 @@ router.get('/download/:mapid', (req, res) => {
                     console.error(err);
                     res.status(500).json({ message: 'Download failed' });
                 } else {
-                    map.downloadCount = (map.downloadCount || 0) + 1;
+                    if (!req.doNotIncreaseDownloadCounterFlag){
+                        map.downloadCount = (map.downloadCount || 0) + 1;
+                    }
                     fs.writeFileSync(
                         indexPath,
                         JSON.stringify(indexData, null, 2),
                     );
                     trackEvent('mapDownload');
-                    logLogs('map_download', { mapUUID: mapid });
+                    logLogs('map_download', { mapUUID: mapid, increaseDownloadCounter: !req.doNotIncreaseDownloadCounterFlag });
                 }
             });
         } else {
@@ -182,17 +184,29 @@ router.get('/download/:mapid', (req, res) => {
     } else {
         res.status(404).json({ message: 'Map not found' });
     }
+}
+
+router.get('/download/:mapid', (req, res) => {
+    req.doNotIncreaseDownloadCounterFlag = false;
+    downloadMap(req, res);
+});
+
+router.get('/download_butDoNotIncreaseCounter/:mapid', (req, res) => {
+    req.doNotIncreaseDownloadCounterFlag = true;
+    downloadMap(req, res);
 });
 
 router.get('/assets/mods/:uuid', (req, res) => {
     const { uuid } = req.params;
     const imagePath = path.join(modIconsDir, `${uuid}.png`);
+    console.log(imagePath, modIconsDir, `${uuid}.png`, fs.existsSync(imagePath));
     const fallbackImagePath = path.join(
         __dirname,
         '../../assets/fallback/mod-icon.png',
     );
 
     const sourcePath = fs.existsSync(imagePath) ? imagePath : fallbackImagePath;
+    console.log("sending", sourcePath);
     res.setHeader('Cache-Control', 'public, max-age=86400, immutable');
     res.sendFile(sourcePath);
 });
@@ -262,9 +276,26 @@ router.post(
                 const pngFiles = files.filter(
                     file => path.extname(file).toLowerCase() === '.png',
                 );
+                
+                let iconPng = pngFiles.find(
+                    file => file === "MapIcon.png"
+                );
+                // if a non-square image gets chosen then the text below the image on the map's map card might get pushed up or down
+                // but that's such a rare and minor edge case (notably this bug has presumably existed for the entire life time of
+                // the website and yet looking at all of the icons for the maps on the main site, at time of writing, *none* of them
+                // have this bug) that I don't think I can be bothered to fix it.
+                // I either have to resize the image or do weird HTML shenanigans and honestly I just don't think it's worth the implementation effort.
+                // if this extremely minor edge case has literally never come up ever while the site was in its prime I don't imagine it'll come up now
+                // when the site is basically a ghost town.
 
-                if (pngFiles.length === 1) {
-                    const iconPath = path.join(extractedPath, pngFiles[0]);
+                // wait that bug doesn't happen on the profile page for some reason?
+                // whatever, either way my overall point still stands, I just don't think it's worth the implementation time to fix such a minor edge case.
+                if (iconPng == undefined && pngFiles.length > 0)
+                {
+                    iconPng = pngFiles.toSorted()[0];
+                }
+                if (iconPng != undefined) {
+                    const iconPath = path.join(extractedPath, iconPng);
                     const targetIconPath = path.join(
                         modIconsDir,
                         `${metadata.MapUUID}.png`,
@@ -287,9 +318,11 @@ router.post(
 
                 for (const file of files) {
                     const filePath = path.join(extractedPath, file);
-                    if (file !== pngFiles[0]) {
+                    // don't strip out any png files after the map loader 1.2.0 update which added sprite support to the lua API.
+                    // obviously removing an image from a map that uses custom images might break things.
+                    // if (file !== pngFiles[0]) {
                         archive.file(filePath, { name: file });
-                    }
+                    // }
                 }
 
                 await archive.finalize();
@@ -328,7 +361,8 @@ router.post(
                                 url: thumbnailUrl,
                             },
                             footer: {
-                                text: `Made by abstractmelon with love - Map UUID: (${metadata.MapUUID})`,
+                                // map IDs are 32 bit signed ints and not UUIDs but it's kinda too late to rename everything now.
+                                text: `Made by abstractmelon with love - Map ID: (${metadata.MapUUID})`,
                             },
                         },
                     ],
