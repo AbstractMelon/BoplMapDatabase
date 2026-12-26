@@ -35,7 +35,7 @@ router.post(
             .matches(/(\.\.)/)
             .withMessage("Multiple periods in a row aren't allowed; remove the extra ones or put separators between them"),
         body('password')
-            .isLength({ min: MIN_PASSWORD_LENGTH, max: 255 })
+            .isLength({ min: MIN_PASSWORD_LENGTH, max: MAX_PASSWORD_LENGTH })
             .withMessage(`Password must be between ${MIN_PASSWORD_LENGTH} and ${MAX_PASSWORD_LENGTH} characters long`),
     ],
     async (req, res) => {
