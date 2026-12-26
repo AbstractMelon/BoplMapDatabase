@@ -1,12 +1,32 @@
 <template>
+
     <transition name="fade">
         <div class="edit-modal">
             <h2>Edit {{ editType }}</h2>
             <div v-if="editType === 'user'">
+                <p>
+                Whatever you set here will be merged with what is in the database, so properties not listed here (IE, the password hash) won't be deleted.
+                <br>
+                <br>
+                Also note that, at least at time of writing, attempting to edit a username won't do anything.
+                </p>
+                <!--
                 <label>
                     <input type="checkbox" v-model="selectedUser.isAdmin" />
                     Admin
                 </label>
+                
+                this[1] was used to make stuff live update but it iteracted weirdly with the save changes button (pressing the save changes button would
+                reset stuff to how it was, at least if you edited the raw json. for some reason tick boxes would update correctly when you pressed the
+                save changes button) and in my opinion I don't think I want stuff to be live updating as I type in this particular case.
+                going in and changing stuff with admin permission seems like the kind of case where you want to be the one actively controlling when
+                the changes you make get applied. (it would only update when the json was valid but still, I don't really want it live updating like that).
+                [1]: this = the 'update-user-from-json' and 'update-map-from-json' events/functions.
+
+                I think I'm also gonna remove the tick boxes because they just become redundant and make this more annoying to program,
+                now that I'm changing it to only update anything when you press the "Save Changes" button.
+                all of the site admins are programmers anyway so having to edit the json in the little window we get instead of just being able to press a
+                tick box will be perfectly fine, all of us will be completely used to that sort of thing.
                 <textarea
                     :value="rawUserJson"
                     rows="5"
@@ -15,8 +35,17 @@
                     class="modal-textarea"
                 >
                 </textarea>
+                -->
+                <textarea
+                    :value="rawUserJson"
+                    rows="5"
+                    @input="$emit('update:rawUserJson', $event.target.value)"
+                    class="modal-textarea"
+                >
+                </textarea>
             </div>
             <div v-if="editType === 'map'">
+                <!--
                 <label>
                     <input type="checkbox" v-model="selectedMap.isMotw" />
                     Map of the Week
@@ -29,11 +58,20 @@
                     <input type="checkbox" v-model="selectedMap.isHandpicked" />
                     Handpicked
                 </label>
+                
                 <textarea
                     :value="rawMapJson"
                     rows="5"
                     @input="$emit('update:rawMapJson', $event.target.value)"
                     @blur="$emit('update-map-from-json')"
+                    class="modal-textarea"
+                >
+                </textarea>
+                -->
+                <textarea
+                    :value="rawMapJson"
+                    rows="5"
+                    @input="$emit('update:rawMapJson', $event.target.value)"
                     class="modal-textarea"
                 >
                 </textarea>

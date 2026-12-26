@@ -2,10 +2,10 @@
     <div class="profile">
         <div v-if="isOwnProfile" class="settings-container">
             <p class="settings-message">
-                This is your page! Click the settings button to edit it
+                This is your profile, click the settings button to change your account settings.
             </p>
             <div class="settings-gear">
-                <router-link to="/dashboard/settings">
+                <router-link to="/user/settings">
                     <font-awesome-icon icon="cog" />
                 </router-link>
             </div>

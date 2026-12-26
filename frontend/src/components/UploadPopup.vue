@@ -231,14 +231,10 @@ export default {
                 let imageEntry = zip.file("MapIcon.png");
                 if (imageEntry == null)
                 {
-                    imageEntry = Object.values(zip.files).find(zippedFile => {
+                    imageEntry = Object.values(zip.files).toSorted().find(zippedFile => {
                         const lowerName = zippedFile.name.toLowerCase();
                         return (
-                            !zippedFile.dir &&
-                            (lowerName.endsWith('.png') ||
-                                lowerName.endsWith('.jpg') ||
-                                lowerName.endsWith('.jpeg') ||
-                                lowerName.endsWith('.webp'))
+                            !zippedFile.dir && lowerName.endsWith('.png')
                         );
                     });
                 }

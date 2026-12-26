@@ -1,10 +1,19 @@
 <template>
     <div class="admin-panel">
         <h1>Admin Panel</h1>
+        <p>
+            This page may contain sensitive information in some places. Do not livestream your screen while viewing this page unless only other site admins
+            can access the stream.
+        </p>
 
         <button @click="updateToLatest" class="btn-primary">
             Update to Latest
         </button>
+
+        <p>
+            Click this link to open the <a href="/map-image-review" class="map-image-review-link" target="_blank" rel="noopener noreferrer">map image preview page</a>
+            in another tab.
+        </p>
 
         <UserList
             :users="users"
@@ -33,8 +42,6 @@
             v-model:raw-map-json="rawMapJson"
             @close="closeEditModal"
             @save="saveChanges"
-            @update-user-from-json="updateUserFromJson"
-            @update-map-from-json="updateMapFromJson"
         />
     </div>
 </template>
@@ -59,7 +66,8 @@ export default {
             users: [],
             maps: [],
             logs: [],
-            logsPerPage: 10,
+            currentPage: 1,
+            logsPerPage: 100, // we might as well show a lot of logs per page, the whole json is sent at once anyway.
             isEditModalOpen: false,
             editType: '',
             selectedUser: null,
@@ -74,7 +82,7 @@ export default {
             const end = start + this.logsPerPage;
             return this.sortedLogs.slice(start, end);
         },
-        sortedLogs() {
+        sortedLogs() { 
             return this.logs.sort(
                 (a, b) => new Date(b.timestamp) - new Date(a.timestamp),
             );
@@ -122,6 +130,7 @@ export default {
             );
         },
         openEditModal(type, item) {
+            console.log("openEditModal");
             this.editType = type;
             if (type === 'user') {
                 this.selectedUser = { ...item };
@@ -138,62 +147,75 @@ export default {
             this.selectedMap = null;
         },
         async saveChanges() {
-            if (this.editType === 'user') {
-                await fetch(`/api/admin/users/${this.selectedUser.username}`, {
-                    method: 'PUT',
-                    credentials: 'include',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(this.selectedUser),
-                });
-                this.fetchUsers(); // Refresh user list
-            } else if (this.editType === 'map') {
-                await fetch(`/api/maps/${this.selectedMap.MapUUID}`, {
-                    method: 'PUT',
-                    credentials: 'include',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(this.selectedMap),
-                });
-                this.fetchMaps(); // Refresh map list
+            console.log(this.editType);
+            try
+            {
+                if (this.editType === 'user') {
+                    const updatedUser = JSON.parse(this.rawUserJson);
+                    // maybe this should be the updated username but changing usernames would be broken right now anyway.
+                    // it might work but I'm pretty sure it won't from my previous testing so I'll just say it's unsupported.
+                    // there hasn't really been any demand for making username changes possible from users or admins so I don't really have the will to implement it.
+                    await fetch(`/api/admin/users/${this.selectedUser.username}`, {
+                        method: 'PUT',
+                        credentials: 'include',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(updatedUser),
+                    });
+                    this.fetchUsers(); // Refresh user list
+                } else if (this.editType === 'map') {
+                    const updatedMap = JSON.parse(this.rawMapJson);
+                    await fetch(`/api/maps/${updatedMap.MapUUID}`, {
+                        method: 'PUT',
+                        credentials: 'include',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(updatedMap),
+                    });
+                    this.fetchMaps(); // Refresh map list
+                }
+                this.closeEditModal();
             }
-            this.closeEditModal();
-        },
-        async updateUserFromJson() {
-            try {
-                console.log("updateUserFromJson");
-                const updatedUser = JSON.parse(this.rawUserJson);
-                await fetch(`/api/admin/users/${updatedUser.username}`, {
-                    method: 'PUT',
-                    credentials: 'include',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(updatedUser),
-                });
-                this.fetchUsers(); // Refresh user list
-            } catch (error) {
-                console.error('Error updating user:', error);
+            catch (err)
+            {
+                console.log("error while trying to save changes:\n", err)
+                alert("error while trying to save changes. is your json syntax valid? error:\n" + err);
             }
         },
-        async updateMapFromJson() {
-            try {
-                const updatedMap = JSON.parse(this.rawMapJson);
-                await fetch(`/api/maps/${updatedMap.MapUUID}`, {
-                    method: 'PUT',
-                    credentials: 'include',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(updatedMap),
-                });
-                this.fetchMaps(); // Refresh map list
-            } catch (error) {
-                console.error('Error updating map:', error);
-            }
-        },
+        // async updateUserFromJson() {
+        //     try {
+        //         const updatedUser = JSON.parse(this.rawUserJson);
+        //         await fetch(`/api/admin/users/${updatedUser.username}`, {
+        //             method: 'PUT',
+        //             credentials: 'include',
+        //             headers: {
+        //                 'Content-Type': 'application/json',
+        //             },
+        //             body: JSON.stringify(updatedUser),
+        //         });
+        //         await this.fetchUsers(); // Refresh user list
+        //     } catch (error) {
+        //         console.error('Error updating user:', error);
+        //     }
+        // },
+        // async updateMapFromJson() {
+        //     try {
+        //         const updatedMap = JSON.parse(this.rawMapJson);
+        //         await fetch(`/api/maps/${updatedMap.MapUUID}`, {
+        //             method: 'PUT',
+        //             credentials: 'include',
+        //             headers: {
+        //                 'Content-Type': 'application/json',
+        //             },
+        //             body: JSON.stringify(updatedMap),
+        //         });
+        //         await this.fetchMaps(); // Refresh map list
+        //     } catch (error) {
+        //         console.error('Error updating map:', error);
+        //     }
+        // },
         async deleteUser(username) {
             if (confirm(`Are you sure you want to delete user ${username}?`)) {
                 try {
@@ -270,10 +292,12 @@ h1 {
     text-align: center;
     color: #ffffff;
 }
-
 h2 {
     color: #ffffff;
     border-bottom: 2px solid #007bff;
     padding-bottom: 5px;
+}
+.map-image-review-link {
+    text-decoration: underline
 }
 </style>

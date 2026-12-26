@@ -6,9 +6,9 @@ import NotFound from '../components/common/NotFound.vue';
 import Showcase from '../views/Showcase.vue';
 import Download from '../views/Download.vue';
 import AdminPanel from '../views/admin/AdminPanel.vue';
+import MapImageReview from '../views/admin/MapImageReview.vue';
 import authUtils from '../utils/auth';
 import Profile from '../views/Profile.vue';
-import Dashboard from '../views/user/Dashboard.vue';
 import Settings from '../views/user/Settings.vue';
 
 const routes = [
@@ -49,16 +49,18 @@ const routes = [
         meta: { requiresAuth: true, isAdmin: true },
     },
     {
-        path: '/user/dashboard',
-        name: 'Dashboard',
-        component: Dashboard,
-        meta: { requiresAuth: true },
-    },
-    {
         path: '/user/settings',
         name: 'Settings',
         component: Settings,
         meta: { requiresAuth: true },
+    },
+    {
+        path: '/map-image-review',
+        name: 'Map Image Review',
+        component: MapImageReview,
+        // I think it's fine to have this page be fully public (although not publicly linked) because it doesn't expose any sensitive information.
+        // it serves a moderation purpose but there isn't really any reason to make it admin or login only.
+        //meta: { requiresAuth: true },
     },
     {
         path: '/:catchAll(.*)',

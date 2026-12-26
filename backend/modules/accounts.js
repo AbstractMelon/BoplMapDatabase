@@ -15,6 +15,7 @@ const {
 const { isAuthenticated } = require('../middleware/auth');
 
 const saltRounds = 10;
+const MIN_PASSWORD_LENGTH = 6;
 
 router.post(
     '/signup',
@@ -23,8 +24,8 @@ router.post(
             .isLength({ min: 3 })
             .withMessage('Username must be at least 3 characters long'),
         body('password')
-            .isLength({ min: 6 })
-            .withMessage('Password must be at least 6 characters long'),
+            .isLength({ min: MIN_PASSWORD_LENGTH })
+            .withMessage(`Password must be at least ${MIN_PASSWORD_LENGTH} characters long`),
     ],
     async (req, res) => {
         const errors = validationResult(req);
@@ -144,7 +145,46 @@ router.get('/users/search', (req, res) => {
 });
 
 router.get('/user', isAuthenticated, (req, res) => {
-    res.json({ message: 'User data', user: req.user });
+    const { password, ...userInfoThatCanBeSentWhenLoggedIn } = req.user;
+    res.json({ message: 'User data', user: userInfoThatCanBeSentWhenLoggedIn });
 });
+
+router.post('/user/update-setting/password', isAuthenticated, async (req, res) => {
+    try{
+        let userInfo = readUser(req.user.username); // we need to use readUser() instead of just using req.user because we need to check the password hash.
+
+        const { oldPassword, newPassword } = req.body;
+        // this should probably be cleaned up and replaced with something else, something more like the login page.
+        // for tonight though I'm fine to just run with this.
+
+
+
+        // maybe also specifically check that newPassword is a string?
+        // I PROBABLY JUST HAVE TO REWRITE THIS TO USE FORMS FOR IT TO WORK CORRECTLY!
+
+
+
+        if (newPassword.length < MIN_PASSWORD_LENGTH)
+        {
+            return res.status(400).json({ message: `Password must be at least ${MIN_PASSWORD_LENGTH} characters long` });
+        }
+        if (bcrypt.compareSync(oldPassword, userInfo.password))
+        {
+            const hashedPassword = await bcrypt.hash(newPassword, saltRounds);
+            userInfo.password = hashedPassword;
+            writeUser(userInfo.username, userInfo);
+            return res.status(200).json({ message: `Success!` });
+        }
+        else
+        {
+            return res.status(400).json({ message: `Old password is incorrect.` });
+        }
+    }
+    catch (err)
+    {
+        res.status(500).json({ message: `Internal server error.` });
+        throw err;
+    }
+})
 
 module.exports = router;
