@@ -237,6 +237,15 @@ router.post(
                         .json({ message: 'Map already exists' });
                 }
 
+                // check if the map UUID is an int or if it's a string that can be converted to a valid int
+                // (some maps that have been manually edited may have a string in their metadata's MapUUID)
+                if(!(
+                    (typeof metadata.MapUUID == "number" && Number.isInteger(metadata.MapUUID))
+                 || (typeof metadata.MapUUID == "string" && !Number.isNaN(parseInt(metadata.MapUUID)))
+                    )){
+                    return res.status(400).json({ message: 'MetaData.json has an invalid `MapUUID` (it needs to be an integer, despite the name)' });
+                }
+
                 metadata.MapDeveloper = req.user.username;
 
                 // Find and process the .boplmap file
