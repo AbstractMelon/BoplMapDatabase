@@ -16,16 +16,27 @@ const { isAuthenticated } = require('../middleware/auth');
 
 const saltRounds = 10;
 const MIN_PASSWORD_LENGTH = 6;
+const MAX_PASSWORD_LENGTH = 255;
 
 router.post(
     '/signup',
     [
         body('username')
-            .isLength({ min: 3 })
-            .withMessage('Username must be at least 3 characters long'),
+            .isLength({ min: 3, max: 255 })
+            .withMessage('Username must be between 3 and 255 characters long')
+            // colons aren't on this list because somebody (1 account) on the main site has a colon in their username.
+            // otherwise though there aren't any accounts that use any of these banned characters.
+            // if the server was hosted on windows for whatever reason that account would either have to be
+            // manually renamed or deleted by the server operator.
+            .not()
+            .matches(/(\/)|(\\)|(")|({)|(})|(>)|(<)|(\|)|(\?)|(\*)/)
+            .withMessage('That character is not allowed')
+            .not()
+            .matches(/(\.\.)/)
+            .withMessage("Multiple periods in a row aren't allowed; remove the extra ones or put separators between them"),
         body('password')
-            .isLength({ min: MIN_PASSWORD_LENGTH })
-            .withMessage(`Password must be at least ${MIN_PASSWORD_LENGTH} characters long`),
+            .isLength({ min: MIN_PASSWORD_LENGTH, max: MAX_PASSWORD_LENGTH })
+            .withMessage(`Password must be between ${MIN_PASSWORD_LENGTH} and ${MAX_PASSWORD_LENGTH} characters long`),
     ],
     async (req, res) => {
         const errors = validationResult(req);
@@ -154,19 +165,14 @@ router.post('/user/update-setting/password', isAuthenticated, async (req, res) =
         let userInfo = readUser(req.user.username); // we need to use readUser() instead of just using req.user because we need to check the password hash.
 
         const { oldPassword, newPassword } = req.body;
-        // this should probably be cleaned up and replaced with something else, something more like the login page.
-        // for tonight though I'm fine to just run with this.
 
-
-
-        // maybe also specifically check that newPassword is a string?
-        // I PROBABLY JUST HAVE TO REWRITE THIS TO USE FORMS FOR IT TO WORK CORRECTLY!
-
-
-
-        if (newPassword.length < MIN_PASSWORD_LENGTH)
+        if (typeof newPassword != "string" || typeof oldPassword != "string")
         {
-            return res.status(400).json({ message: `Password must be at least ${MIN_PASSWORD_LENGTH} characters long` });
+            return res.status(400).json({ message: `Only strings are allowed with this endpoint.` });
+        }
+        if (newPassword.length < MIN_PASSWORD_LENGTH || newPassword.length > MAX_PASSWORD_LENGTH)
+        {
+            return res.status(400).json({ message: `New password must be between ${MIN_PASSWORD_LENGTH} and ${MAX_PASSWORD_LENGTH} characters long.` });
         }
         if (bcrypt.compareSync(oldPassword, userInfo.password))
         {
